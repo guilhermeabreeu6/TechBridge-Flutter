@@ -33,36 +33,11 @@ class _DetailView extends StatelessWidget {
 
   Future<void> _askInterest(BuildContext context) async {
     final vm = context.read<ResidueDetailViewModel>();
-    final controller = TextEditingController();
     final message = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      builder: (sheet) => Padding(
-        padding: EdgeInsets.fromLTRB(TBSpacing.lg, TBSpacing.lg, TBSpacing.lg,
-            MediaQuery.of(sheet).viewInsets.bottom + TBSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Demonstrar interesse', style: TBTypography.title),
-            const SizedBox(height: TBSpacing.sm),
-            TBTextField(
-              label: 'Mensagem para o fornecedor (opcional)',
-              hint: 'Ex.: frequência de retirada, uso pretendido...',
-              controller: controller,
-              maxLines: 3,
-            ),
-            const SizedBox(height: TBSpacing.md),
-            TBButton(
-              label: 'Enviar interesse',
-              icon: Icons.send,
-              onPressed: () => Navigator.of(sheet).pop(controller.text),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => const _InterestSheet(),
     );
-    controller.dispose();
     if (message == null || !context.mounted) return;
     final ok = await vm.sendInterest(message);
     if (!context.mounted) return;
@@ -172,4 +147,50 @@ class _DetailView extends StatelessWidget {
           ],
         ),
       );
+}
+
+/// Bottom sheet de interesse: dono do próprio controller.
+class _InterestSheet extends StatefulWidget {
+  const _InterestSheet();
+
+  @override
+  State<_InterestSheet> createState() => _InterestSheetState();
+}
+
+class _InterestSheetState extends State<_InterestSheet> {
+  final _message = TextEditingController();
+
+  @override
+  void dispose() {
+    _message.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+          TBSpacing.lg, TBSpacing.lg, TBSpacing.lg, MediaQuery.of(context).viewInsets.bottom + TBSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Demonstrar interesse', style: TBTypography.title),
+          const SizedBox(height: TBSpacing.sm),
+          TBTextField(
+            label: 'Mensagem para o fornecedor (opcional)',
+            hint: 'Ex.: frequência de retirada, uso pretendido...',
+            controller: _message,
+            maxLines: 3,
+          ),
+          const SizedBox(height: TBSpacing.md),
+          TBButton(
+            label: 'Enviar interesse',
+            icon: Icons.send,
+            onPressed: () => Navigator.of(context).pop(_message.text),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -5,6 +5,7 @@ import 'package:techbridge_ds/techbridge_ds.dart';
 import '../../core/formatters.dart';
 import '../../core/labels.dart';
 import '../../data/models/interest.dart';
+import '../../data/models/residue.dart';
 import '../../data/repositories/interest_repository.dart';
 import 'interests_view_model.dart';
 
@@ -99,23 +100,7 @@ class _InterestCard extends StatelessWidget {
 
   Future<void> _complete(BuildContext context) async {
     final vm = context.read<InterestsViewModel>();
-    final controller = TextEditingController();
-    final notes = await showDialog<String>(
-      context: context,
-      builder: (d) => AlertDialog(
-        title: const Text('Concluir negociação'),
-        content: TextField(
-          controller: controller,
-          maxLines: 3,
-          decoration: const InputDecoration(hintText: 'Observações finais (ex.: data de retirada)'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(d, controller.text), child: const Text('Concluir')),
-        ],
-      ),
-    );
-    controller.dispose();
+    final notes = await showDialog<String>(context: context, builder: (_) => const _CompleteDialog());
     if (notes == null || !context.mounted) return;
     await _run(context, () => vm.complete(interest, notes.trim().isEmpty ? null : notes.trim()),
         'Negociação concluída! Transação registrada.');
@@ -127,23 +112,28 @@ class _InterestCard extends StatelessWidget {
     final busy = vm.busyId == interest.id;
     final other = received ? interest.interestedCompany : interest.ownerCompany;
     final r = interest.residue;
+    // Se o resíduo já foi reservado para outra empresa, só resta recusar.
+    final residueAvailable = r?.status == ResidueStatus.available;
     final actions = <Widget>[
       if (received && interest.status == InterestStatus.pending) ...[
         Expanded(
           child: TBButton(
             label: 'Recusar',
             variant: TBButtonVariant.secondary,
+            loading: busy && !residueAvailable,
             onPressed: busy ? null : () => _run(context, () => vm.reject(interest), 'Interesse recusado.'),
           ),
         ),
-        const SizedBox(width: TBSpacing.xs),
-        Expanded(
-          child: TBButton(
-            label: 'Aceitar',
-            loading: busy,
-            onPressed: () => _run(context, () => vm.accept(interest), 'Interesse aceito. Resíduo reservado.'),
+        if (residueAvailable) ...[
+          const SizedBox(width: TBSpacing.xs),
+          Expanded(
+            child: TBButton(
+              label: 'Aceitar',
+              loading: busy,
+              onPressed: () => _run(context, () => vm.accept(interest), 'Interesse aceito. Resíduo reservado.'),
+            ),
           ),
-        ),
+        ],
       ],
       if (received && interest.status == InterestStatus.accepted)
         Expanded(
@@ -203,6 +193,40 @@ class _InterestCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Diálogo de conclusão: dono do próprio controller (descartado junto com o widget).
+class _CompleteDialog extends StatefulWidget {
+  const _CompleteDialog();
+
+  @override
+  State<_CompleteDialog> createState() => _CompleteDialogState();
+}
+
+class _CompleteDialogState extends State<_CompleteDialog> {
+  final _notes = TextEditingController();
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Concluir negociação'),
+      content: TextField(
+        controller: _notes,
+        maxLines: 3,
+        decoration: const InputDecoration(hintText: 'Observações finais (ex.: data de retirada)'),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(onPressed: () => Navigator.pop(context, _notes.text), child: const Text('Concluir')),
+      ],
     );
   }
 }

@@ -125,6 +125,18 @@ void main() {
       expect(api.post('/interests/residues/1', body: {}), apiError(400));
     });
 
+    test('interesse já aceito não pode ser recusado (resíduo não fica preso)', () async {
+      await loginAs('demo@techbridge.com');
+      expect(api.patch('/interests/3/status', body: {'status': 'rejected'}), apiError(400));
+      expect(api.patch('/interests/1/status', body: {'status': 'pending'}), apiError(400));
+    });
+
+    test('dono não edita resíduo reservado nem força status vendido', () async {
+      await loginAs('demo@techbridge.com');
+      expect(api.put('/residues/2', body: {'title': 'Novo'}), apiError(400));
+      expect(api.patch('/residues/1/status', body: {'status': 'sold'}), apiError(400));
+    });
+
     test('interesse aceito não pode ser cancelado', () async {
       await loginAs('compras@beta.com');
       expect(api.patch('/interests/3/status', body: {'status': 'cancelled'}), apiError(400));

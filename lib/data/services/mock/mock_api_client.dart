@@ -208,6 +208,14 @@ class MockApiClient implements ApiClient {
     if (r['company_id'] != me) {
       throw const ApiException(403, 'You can only update your own residues.');
     }
+    // Reservado/vendido é controlado pela negociação; o dono só alterna disponível ⇄ inativo.
+    if (r['status'] == 'reserved' || r['status'] == 'sold') {
+      throw const ApiException(400, 'Reserved or sold residues cannot be edited.');
+    }
+    final newStatus = b['status'];
+    if (newStatus != null && newStatus != 'available' && newStatus != 'inactive') {
+      throw const ApiException(400, 'Invalid residue status.');
+    }
     final updated = {...r};
     for (final key in ['title', 'description', 'material_type', 'quantity', 'unit', 'city', 'state', 'status']) {
       if (b.containsKey(key) && b[key] != null) updated[key] = b[key];
@@ -267,7 +275,7 @@ class MockApiClient implements ApiClient {
   }
 
   Map<String, dynamic> _updateInterestStatus(int me, int id, String? status) {
-    const allowed = ['pending', 'accepted', 'rejected', 'cancelled'];
+    const allowed = ['accepted', 'rejected', 'cancelled'];
     if (status == null || !allowed.contains(status)) {
       throw const ApiException(400, 'Invalid interest status.');
     }
@@ -283,22 +291,21 @@ class MockApiClient implements ApiClient {
     if (status == 'cancelled' && !isSender) {
       throw const ApiException(403, 'Only the interested company can cancel the interest.');
     }
-    final r = db.residueById(i['residue_id'] as int)!;
-    switch (status) {
-      case 'accepted':
-        if (r['status'] != 'available') {
-          throw const ApiException(400, 'Residue is no longer available.');
-        }
-        i['status'] = 'accepted';
-        r['status'] = 'reserved';
-      case 'cancelled':
-        if (i['status'] == 'accepted') {
-          throw const ApiException(400, 'Accepted interests cannot be cancelled.');
-        }
-        i['status'] = 'cancelled';
-      default:
-        i['status'] = status;
+    if (status == 'cancelled' && i['status'] == 'accepted') {
+      throw const ApiException(400, 'Accepted interests cannot be cancelled.');
     }
+    // Aceitar, recusar e cancelar só a partir de "pending" (evita resíduo preso em "reserved").
+    if (i['status'] != 'pending') {
+      throw const ApiException(400, 'Only pending interests can be updated.');
+    }
+    final r = db.residueById(i['residue_id'] as int)!;
+    if (status == 'accepted') {
+      if (r['status'] != 'available') {
+        throw const ApiException(400, 'Residue is no longer available.');
+      }
+      r['status'] = 'reserved';
+    }
+    i['status'] = status;
     return _interestJson(i);
   }
 

@@ -75,6 +75,22 @@ abstract final class Labels {
       'Residues with transactions cannot be deleted.': 'Resíduos com transações não podem ser excluídos.',
       'Validation error.': 'Verifique os campos informados.',
       'Could not validate credentials.': 'Sessão expirada. Entre novamente.',
+      'Residue not found.': 'Resíduo não encontrado.',
+      'Interest not found.': 'Interesse não encontrado.',
+      'Not Found': 'Recurso não encontrado.',
+      'Only pending interests can be updated.': 'Este interesse já foi respondido.',
+      'Only accepted interests can be completed.': 'Só interesses aceitos podem ser concluídos.',
+      'Only reserved residues can be marked as sold.': 'Só resíduos reservados podem ser vendidos.',
+      'Transaction already exists for this interest.': 'Esta negociação já foi concluída.',
+      'Reserved or sold residues cannot be edited.': 'Resíduos reservados ou vendidos não podem ser editados.',
+      'Invalid residue status.': 'Status de resíduo inválido.',
+      'Invalid interest status.': 'Status de interesse inválido.',
+      'You can only update your own residues.': 'Você só pode alterar seus próprios resíduos.',
+      'You can only delete your own residues.': 'Você só pode excluir seus próprios resíduos.',
+      'Only the residue owner can accept or reject interests.': 'Apenas o dono do resíduo pode aceitar ou recusar.',
+      'Only the interested company can cancel the interest.': 'Apenas quem enviou pode cancelar o interesse.',
+      'Only the residue owner can complete this negotiation.': 'Apenas o dono do resíduo pode concluir.',
+      'You are not allowed to update this interest.': 'Você não tem permissão para alterar este interesse.',
     };
     return map[e.detail] ?? e.detail;
   }

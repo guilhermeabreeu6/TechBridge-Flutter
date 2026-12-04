@@ -116,10 +116,12 @@ Response `201`: `Residue` com `status: "available"`.
 
 ### PUT /residues/{id} 🔒
 Request: qualquer subconjunto dos campos de criação. Response `200`: `Residue`.
-Erros: `403` se não for o dono, `404`.
+Erros: `403` se não for o dono, `404`, `400` se o resíduo estiver `reserved`/`sold`
+(`"Reserved or sold residues cannot be edited."`).
 
 ### PATCH /residues/{id}/status 🔒
 Request `{ "status": "inactive" }` → Response `200`: `Residue`.
+O dono só alterna `available` ⇄ `inactive`; `reserved`/`sold` são definidos pela negociação (`400` caso contrário).
 
 ### DELETE /residues/{id} 🔒
 Response `204` (sem corpo).
@@ -158,6 +160,7 @@ Response `200`: `Interest[]`.
 Request `{ "status": "accepted" | "rejected" | "cancelled" }`
 - `accepted`/`rejected`: só o dono do resíduo. Aceitar muda o resíduo para `reserved`.
 - `cancelled`: só quem enviou, e apenas se ainda não aceito.
+- Todas as transições partem de `pending`; caso contrário `400` `{"detail": "Only pending interests can be updated."}`.
 
 Response `200`: `Interest`. Erros `400`/`403`/`404`.
 

@@ -8,10 +8,13 @@
 | I3 | Mock aceitava transições a partir de status não-pendente | Corrigido: só a partir de `pending`; docs/api.md atualizado |
 | M1 | Dono podia forçar `sold`/`reserved` via PATCH/PUT | Corrigido no mock + docs |
 | M2 | Mensagens de erro em inglês | Corrigido: traduções em `core/labels.dart` |
-| M3–M6 | Aviso de interesse não persiste; erro de reload exibido como sucesso; Perfil sem ViewModel; busca fora de ordem | Pendências conhecidas (baixo impacto no mock) |
+| M3 | Aviso de interesse enviado não persistia ao reabrir | Corrigido: detalhe consulta `/interests/sent` (pendente/aceito) |
+| M4 | Falha ao recarregar após ação exibida como sucesso | Corrigido: mensagem avisa que a ação foi feita mas a lista não atualizou |
+| M5 | Perfil sem ViewModel | Corrigido: `ProfileViewModel` |
+| M6 | Buscas do marketplace podiam chegar fora de ordem | Corrigido: só a resposta da busca mais recente é aplicada |
 
 ## Testes
-- App: 26 testes (mock/regras de negócio, cálculo de CO₂, ViewModels, fluxo de widget) — todos passando.
+- App: 29 testes (mock/regras de negócio, cálculo de CO₂, ViewModels, fluxo de widget) — todos passando.
 - Design system: 4 testes de widget — todos passando.
 - `flutter analyze`: sem issues. `flutter build web --release`: OK.
 

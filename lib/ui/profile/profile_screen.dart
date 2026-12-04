@@ -7,15 +7,27 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/services/session_store.dart';
 import '../reports/pnrs_report_screen.dart';
 import '../transactions/transactions_screen.dart';
+import 'profile_view_model.dart';
 
-/// Perfil: lê a empresa diretamente da sessão (estado global); a ação de sair
-/// é delegada ao AuthRepository.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final company = context.watch<SessionStore>().company;
+    return ChangeNotifierProvider(
+      create: (c) => ProfileViewModel(c.read<SessionStore>(), c.read<AuthRepository>()),
+      child: const _ProfileView(),
+    );
+  }
+}
+
+class _ProfileView extends StatelessWidget {
+  const _ProfileView();
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.watch<ProfileViewModel>();
+    final company = vm.company;
     if (company == null) return const SizedBox.shrink();
     return Scaffold(
       body: ListView(
@@ -62,7 +74,7 @@ class ProfileScreen extends StatelessWidget {
                   label: 'Sair',
                   icon: Icons.logout,
                   variant: TBButtonVariant.secondary,
-                  onPressed: () => context.read<AuthRepository>().logout(),
+                  onPressed: vm.logout,
                 ),
                 const SizedBox(height: TBSpacing.md),
                 Text('TechBridge · LoopIndustrial v0.1.0 (backend mock)',

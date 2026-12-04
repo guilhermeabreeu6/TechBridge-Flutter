@@ -28,6 +28,8 @@ class InterestsViewModel extends BaseViewModel {
     try {
       await action();
       await load();
+      // A ação deu certo, mas a lista não recarregou: avisa em vez de mostrar sucesso.
+      if (error != null) return 'Ação concluída, mas não foi possível atualizar a lista: $error';
       return null;
     } catch (e) {
       return Labels.error(e);

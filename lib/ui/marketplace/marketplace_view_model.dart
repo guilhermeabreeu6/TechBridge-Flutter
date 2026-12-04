@@ -11,9 +11,14 @@ class MarketplaceViewModel extends BaseViewModel {
   String search = '';
   String? material;
 
+  /// Incrementado a cada busca; respostas de buscas antigas são descartadas.
+  int _requestId = 0;
+
   Future<void> load() async {
+    final id = ++_requestId;
     final result = await guard(
         () => _repo.marketplace(ResidueFilter(search: search, materialType: material)));
+    if (id != _requestId) return;
     if (result != null) {
       residues = result;
       notify();
